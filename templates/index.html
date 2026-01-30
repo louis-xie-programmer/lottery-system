@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎉 公司年会抽奖系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .prize-info {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .prize-info h2 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .prize-info p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .lottery-display {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 60px;
+            margin-bottom: 30px;
+            text-align: center;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lottery-display::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .rolling-number {
+            font-size: 8em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .winner-info {
+            font-size: 3em;
+            font-weight: bold;
+            color: #f5576c;
+            margin: 20px 0;
+            position: relative;
+            z-index: 1;
+            animation: bounce 1s ease;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-30px); }
+            60% { transform: translateY(-15px); }
+        }
+
+        .winner-details {
+            font-size: 1.5em;
+            color: #333;
+            margin-top: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-stop:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn-next:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .winners-list {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .winners-list h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .winner-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .winner-item strong {
+            color: #f5576c;
+            font-size: 1.1em;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card h4 {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🎉 新春年会抽奖系统</h1>
+
+    <div class="prize-info" id="prizeInfo">
+        <h2>准备开始抽奖</h2>
+        <p>点击"开始抽奖"按钮开始</p>
+    </div>
+
+    <div class="lottery-display" id="display">
+        <div class="rolling-number" id="rollingNumber">?</div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-start" id="btnStart" onclick="startLottery()">🎲 开始抽奖</button>
+        <button class="btn-stop" id="btnStop" onclick="stopLottery()" disabled>🎯 停止</button>
+        <button class="btn-next" id="btnNext" onclick="nextPrize()" style="display:none">➡️ 下一奖项</button>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <h4>总员工数</h4>
+            <div class="number" id="totalEmployees">0</div>
+        </div>
+        <div class="stat-card">
+            <h4>已抽奖</h4>
+            <div class="number" id="drawnCount">0</div>
+        </div>
+        <div class="stat-card">
+            <h4>剩余人数</h4>
+            <div class="number" id="remainCount">0</div>
+        </div>
+    </div>
+
+    <div class="winners-list">
+        <h3>🏆 中奖名单</h3>
+        <div id="winnersList"></div>
+    </div>
+</div>
+
+<script type = "text/javascript">
+    let rolling = false;
+    let rollingInterval = null;
+
+    function updateStats() {
+        fetch('/api/stats')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('totalEmployees').textContent = data.total;
+                document.getElementById('drawnCount').textContent = data.drawn;
+                document.getElementById('remainCount').textContent = data.remain;
+            }).catch(err => {
+                console.error(err);
+        });
+    }
+
+    function updatePrizeInfo() {
+        fetch('/api/current-prize')
+            .then(res => res.json())
+            .then(data => {
+                if (data.prize) {
+                    document.getElementById('prizeInfo').innerHTML =
+                        '<h2>' + data.prize.name + '</h2>' +
+                        '<p>' + data.prize.describe + '</p>' +
+                        '<p>剩余: ' + data.remain_count + ' / ' + data.prize.count + '</p>';
+                }
+            });
+    }
+
+    function updateWinners() {
+        fetch('/api/winners')
+            .then(res => res.json())
+            .then(data => {
+                const list = document.getElementById('winnersList');
+                if (data.winners && data.winners.length > 0) {
+                    list.innerHTML = data.winners.reverse().map(w =>
+                        '<div class="winner-item">' +
+                        '<strong>' + w.employee.name + '</strong> ' +
+                        '(' + w.employee.department + ' - ' + w.employee.job_number + ')' +
+                        '<br>' +
+                        '获得: <strong>' + w.prize.name + '</strong> - ' + w.prize.describe +
+                        '<br>' +
+                        '<small>' + w.time + '</small>' +
+                        '</div>'
+                    ).join('');
+                } else {
+                    list.innerHTML = '<p style="text-align:center;color:#999;">暂无中奖记录</p>';
+                }
+            });
+    }
+
+    function startRolling() {
+        rollingInterval = setInterval(() => {
+            fetch('/api/rolling-number')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('rollingNumber').textContent =
+                        data.number.toString().padStart(3, '0');
+                });
+        }, 100);
+    }
+
+    function stopRolling() {
+        if (rollingInterval) {
+            clearInterval(rollingInterval);
+            rollingInterval = null;
+        }
+    }
+
+    function startLottery() {
+        console.log('start lottery')
+        fetch('/api/start', { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                console.log('响应数据:', data.success ? '成功' : '失败');
+                if (data.success) {
+                    rolling = true;
+                    document.getElementById('btnStart').disabled = true;
+                    document.getElementById('btnStop').disabled = false;
+                    document.getElementById('display').innerHTML =
+                        '<div class="rolling-number" id="rollingNumber">000</div>';
+                    startRolling();
+                } else {
+                    alert( data.message || '开始抽奖失败');
+                }
+            }).catch(err => {
+                if (err) {
+                    alert(err);
+                }
+        });
+    }
+
+    function stopLottery() {
+        fetch('/api/stop', { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    rolling = false;
+                    stopRolling();
+                    document.getElementById('btnStart').disabled = false;
+                    document.getElementById('btnStop').disabled = true;
+
+                    const winner = data.winner;
+                    document.getElementById('display').innerHTML =
+                        '<div class="winner-info">' + winner.employee.name + '</div>' +
+                        '<div class="winner-details">' +
+                        winner.employee.department + ' - ' + winner.employee.job_number + '<br>' +
+                        '🎊 恭喜获得: ' + winner.prize.name + ' 🎊<br>' +
+                        winner.prize.describe +
+                        '</div>';
+
+                    updateWinners();
+                    updateStats();
+                    updatePrizeInfo();
+
+                    // 播放音效(可选)
+                    // new Audio('/static/win.mp3').play();
+                } else {
+                    alert(data.message || '停止抽奖失败');
+                    stopRolling();
+                }
+            });
+    }
+
+    function nextPrize() {
+        location.reload();
+    }
+
+    // 初始化
+    //updateStats();
+    //updatePrizeInfo();
+    //updateWinners();
+</script>
+</body>
+</html>
